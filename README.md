@@ -200,7 +200,7 @@ intrebare,varianta_a,varianta_b,varianta_c,raspuns_corect
 Question text?,Option A,Option B,Option C,a
 ```
 
-## 🌐 [Live Demo](https://github.com/alexmihalascu/ExamCrafter)
+## 🌐 [Live Demo](https://exam.mhlsq.ro)
 
 Visit the app's demo to see the features in action!
 
