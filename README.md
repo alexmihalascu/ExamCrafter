@@ -1,187 +1,40 @@
+# ExamCrafter
 
-# 🎓 ExamCrafter
+ExamCrafter lets you practice for exams with your own question sets. Try it at [exam.mhlsq.ro](https://exam.mhlsq.ro). The interface is in Romanian.
 
-![ExamCrafter](https://i.ibb.co/Q6FTZpD/image.png)
+![ExamCrafter](https://i.ibb.co/Hxv53KL/image.png)
 
-**ExamCrafter** is a modern quiz management application built with **React**, **Material UI**, **Firebase**, and **Firestore**. It offers users a complete experience for selecting, taking, and analyzing quizzes in an intuitive and accessible way.
+## What it does
 
-## ✨ Key Features
+- Create question sets by hand or import them from JSON, CSV or Excel.
+- Keep a set private, share it with people by email or make it public.
+- Combine several sets into one quiz and choose how many questions it has.
+- See your past results and how many quizzes you passed.
 
-![Demo Preview](https://i.ibb.co/Hxv53KL/image.png)
+You sign in with Google. ExamCrafter is a progressive web app, so you can install it from the browser.
 
-### 📝 1. Quiz Selection
-- **Choose Your Challenge!** The ability to select between randomly generated questions (45 in total) or questions from specific categories.
+## Run it locally
 
-### 📊 2. Quiz History
-- **Track Your Progress** – each completed quiz is saved and can be reviewed to monitor long-term progress.
+You need Node.js and a [Firebase project](https://console.firebase.google.com).
 
-### 📈 3. Detailed Statistics
-- **Accurate and Useful Data** – find out details about your performance, including success rates and average completion times.
-
-### 📱 4. Progressive Web App (PWA)
-- **Accessible Anytime, Anywhere** – as a PWA, ExamCrafter can be installed directly from the browser on mobile and desktop devices for enhanced accessibility.
-
-### 🔐 5. Secure Authentication with Firebase
-- **Protect Your Account** – ExamCrafter uses Firebase Authentication for a secure authentication system with support for:
-  - Email/Password authentication
-  - Google Sign-In
-  - Password reset functionality
-
-### 🗄️ 6. Firestore Database
-- **Your Data is Safe** – the Firestore NoSQL database ensures fast, scalable storage and real-time access to all important information.
-
-### ⚙️ 7. Account Customization
-- **Configure Your Experience** – users can adjust account preferences, update profile information, and manage security settings.
-
-### 👑 8. Admin Dashboard
-- **Powerful Management Tools** – administrators have access to a dedicated dashboard with:
-  - Question import functionality (JSON, CSV, Excel)
-  - Question management and deletion
-  - User statistics and platform analytics
-  - Downloadable import templates
-
-## 🌟 Benefits
-
-- **💡 Modern Interface**: Material UI offers an attractive design and intuitive experience with dark mode support.
-- **🔒 Security and Performance**: With Firebase and Firestore, data is kept secure, and the application operates swiftly with real-time updates.
-- **🌐 24/7 Accessibility**: As a PWA, ExamCrafter is available anytime, anywhere, without needing a download from an app store.
-- **🎯 Role-Based Access**: Built-in admin system for content management and platform oversight.
-
-## 🚀 Installation
-
-### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn
-- A Firebase project ([Create one here](https://console.firebase.google.com))
-
-### Setup Steps
-
-1. **Clone the repository**:
+1. Install the app:
    ```bash
    git clone https://github.com/alexmihalascu/ExamCrafter.git
    cd ExamCrafter
-   ```
-
-2. **Install dependencies**:
-   ```bash
    npm install
-   ```
-
-3. **Configure Firebase**:
-
-   a. Create a Firebase project at [Firebase Console](https://console.firebase.google.com)
-
-   b. Enable Authentication methods:
-      - Go to Authentication > Sign-in method
-      - Enable Email/Password
-      - Enable Google Sign-In
-
-   c. Create a Firestore database:
-      - Go to Firestore Database
-      - Create database in production mode
-      - Set up security rules (see below)
-
-   d. Get your Firebase configuration:
-      - Go to Project Settings > General
-      - Scroll to "Your apps" and click the web icon (</>)
-      - Copy your configuration values
-
-4. **Set up environment variables**:
-   ```bash
    cp .env.example .env
    ```
+2. In the Firebase console, enable **Google** under Authentication, then create a Firestore database and a Storage bucket.
+3. Register a web app under Project settings and copy its configuration into `.env`.
+4. Paste [`firestore.rules`](firestore.rules) into Firestore Database > Rules and [`storage.rules`](storage.rules) into Storage > Rules, and publish both.
+5. Start it with `npm run dev`.
 
-   Edit `.env` and add your Firebase configuration:
-   ```env
-   VITE_FIREBASE_API_KEY=your_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   ```
+`npm run build` creates the production build. The same steps are available [in Romanian](SETUP.md).
 
-5. **Configure Firestore Security Rules**:
+## Import format
 
-   In Firebase Console, go to Firestore Database > Rules and add:
-   ```javascript
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       // Users collection
-       match /users/{userId} {
-         allow read: if request.auth != null;
-         allow write: if request.auth != null && request.auth.uid == userId;
-       }
+You can download a template in each format from the app. A JSON file is a list of questions:
 
-       // Questions collection (read-only for users, write for admins)
-       match /intrebari/{questionId} {
-         allow read: if request.auth != null;
-         allow write: if request.auth != null &&
-           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-       }
-
-       // Results collection
-       match /results/{resultId} {
-         allow read: if request.auth != null && resource.data.user_id == request.auth.uid;
-         allow create: if request.auth != null && request.resource.data.user_id == request.auth.uid;
-       }
-     }
-   }
-   ```
-
-6. **Create an admin user**:
-
-   After creating your first user account, go to Firestore Database and:
-   - Find the `users` collection
-   - Locate your user document (by email)
-   - Add/modify the `role` field to `"admin"`
-
-7. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
-
-8. **Build for production**:
-   ```bash
-   npm run build
-   ```
-
-## 📁 Project Structure
-
-```
-ExamCrafter/
-├── src/
-│   ├── components/       # Reusable UI components
-│   ├── contexts/         # React Context (AuthContext)
-│   ├── firebase/         # Firebase configuration
-│   ├── pages/           # Application pages
-│   │   ├── Admin.jsx    # Admin dashboard
-│   │   ├── Main.jsx     # Home page
-│   │   ├── Quiz.jsx     # Quiz interface
-│   │   ├── History.jsx  # Quiz history
-│   │   ├── User.jsx     # User profile
-│   │   └── SignIn.jsx   # Authentication
-│   └── theme.js         # Material UI theme configuration
-└── public/              # Static assets
-```
-
-## 👨‍💼 Admin Features
-
-### Accessing Admin Dashboard
-1. Sign in with an admin account
-2. Navigate to the Admin section in the navbar
-3. Use the dashboard to:
-   - Import questions from JSON, CSV, or Excel files
-   - View platform statistics
-   - Manage existing questions
-   - Download import templates
-
-### Question Import Format
-
-All import files should contain the following fields:
-
-**JSON Format:**
 ```json
 [
   {
@@ -194,20 +47,12 @@ All import files should contain the following fields:
 ]
 ```
 
-**CSV/Excel Format:**
-```
-intrebare,varianta_a,varianta_b,varianta_c,raspuns_corect
-Question text?,Option A,Option B,Option C,a
-```
+CSV and Excel files use the same names as column headers. Options go from `varianta_a` to `varianta_h`. If a question has several correct answers, separate them with commas, as in `a,c`.
 
-## 🌐 [Live Demo](https://exam.mhlsq.ro)
+## Built with
 
-Visit the app's demo to see the features in action!
+React, TypeScript, Vite, Material UI and Firebase (Authentication, Firestore and Storage).
 
-## 🛠️ Contributions
+## License
 
-If you'd like to contribute to this project, feel free to fork the repository and submit a pull request. Feedback and improvements are always welcome!
-
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
+[MIT](LICENSE)

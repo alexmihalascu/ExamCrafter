@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Owner, public item, or shared with this verified email address.
+    function canRead(item) {
+      return signedIn() && (
+        item.ownerId == request.auth.uid
+        || item.visibility == 'public'
+        || (request.auth.token.email_verified == true
+            && request.auth.token.email.lower() in item.sharedWith)
+      );
+    }
+
+    match /users/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      // The sharing dialog searches users by email, five at a time.
+      allow list: if signedIn() && request.query.limit <= 5;
+      // Nobody can give themselves another role: set it in the Firebase console.
+      allow create: if signedIn() && request.auth.uid == userId
+        && request.resource.data.role == 'user';
+      allow update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.get('role', 'user') == resource.data.get('role', 'user');
+    }
+
+    match /questionSets/{setId} {
+      allow read: if canRead(resource.data);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid;
+
+      match /questions/{questionId} {
+        function parentSet() {
+          return get(/databases/$(database)/documents/questionSets/$(setId)).data;
+        }
+        allow read: if canRead(parentSet());
+        allow create: if signedIn() && parentSet().ownerId == request.auth.uid
+          && request.resource.data.createdBy == request.auth.uid;
+        allow delete: if signedIn() && parentSet().ownerId == request.auth.uid;
+      }
+    }
+
+    match /quizBundles/{bundleId} {
+      allow read: if canRead(resource.data);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    match /results/{resultId} {
+      allow read: if signedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+  }
+}
