@@ -49,5 +49,8 @@
   },
   "description": "ExamCrafter - aplicatie de pregatire pentru examene cu grile, seturi de intrebari si statistici de progres.",
   "author": "MHLSQ Software",
-  "license": "ISC"
+  "license": "ISC",
+  "engines": {
+    "node": "24.x"
+  }
 }
